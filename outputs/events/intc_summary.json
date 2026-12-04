@@ -1,0 +1,13 @@
+{
+  "ticker": "INTC",
+  "price_history_end": "2026-11-06",
+  "earnings_with_a_following_session": 36,
+  "median_abs_earnings_gap": 0.06614545365831384,
+  "median_abs_ordinary_gap": 0.0068795681176413576,
+  "earnings_gap_over_10pct": 10,
+  "earnings_gap_over_5pct": 25,
+  "surprise_matches_gap_sign": 18,
+  "surprise_comparisons": 36,
+  "next_earnings_session": "2027-01-28",
+  "rule": "On a scheduled earnings session the price models stand down. The calendar is known beforehand. The surprise is not, so it is not a forecast."
+}

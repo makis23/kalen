@@ -1,0 +1,390 @@
+{
+  "ticker": "INTC",
+  "history_start": "2018-01-02",
+  "history_end": "2026-11-05",
+  "margin_mult": 0.75,
+  "timeframes": {
+    "daily": {
+      "timeframe": "daily",
+      "bars": 2224,
+      "horizon_bars": 10,
+      "smooth_window": 11,
+      "trained": true,
+      "n_train": 1762,
+      "n_test": 441,
+      "train_start": "2018-01-18",
+      "train_end": "2025-01-21",
+      "test_start": "2025-01-22",
+      "test_end": "2026-10-22",
+      "train_counts": {
+        "no_turn": 1311,
+        "local_high": 156,
+        "local_low": 159,
+        "inflection": 136,
+        "total": 1762
+      },
+      "test_counts": {
+        "no_turn": 339,
+        "local_high": 45,
+        "local_low": 30,
+        "inflection": 27,
+        "total": 441
+      },
+      "model": {
+        "accuracy": 0.6598639455782312,
+        "balanced_accuracy": 0.2888970829236316,
+        "macro_f1": 0.28244073499712197,
+        "per_class": {
+          "no_turn": {
+            "precision": 0.7954545454545454,
+            "recall": 0.8259587020648967,
+            "support": 339.0
+          },
+          "local_high": {
+            "precision": 0.23809523809523808,
+            "recall": 0.1111111111111111,
+            "support": 45.0
+          },
+          "local_low": {
+            "precision": 0.09090909090909091,
+            "recall": 0.03333333333333333,
+            "support": 30.0
+          },
+          "inflection": {
+            "precision": 0.08771929824561403,
+            "recall": 0.18518518518518517,
+            "support": 27.0
+          }
+        }
+      },
+      "rule": {
+        "accuracy": 0.6077097505668935,
+        "balanced_accuracy": 0.24136348738118651,
+        "macro_f1": 0.23974726490623266,
+        "per_class": {
+          "no_turn": {
+            "precision": 0.7844311377245509,
+            "recall": 0.7728613569321534,
+            "support": 339.0
+          },
+          "local_high": {
+            "precision": 0.03125,
+            "recall": 0.022222222222222223,
+            "support": 45.0
+          },
+          "local_low": {
+            "precision": 0.11764705882352941,
+            "recall": 0.13333333333333333,
+            "support": 30.0
+          },
+          "inflection": {
+            "precision": 0.024390243902439025,
+            "recall": 0.037037037037037035,
+            "support": 27.0
+          }
+        }
+      },
+      "majority_class": "no_turn",
+      "majority": {
+        "accuracy": 0.7687074829931972,
+        "balanced_accuracy": 0.25,
+        "macro_f1": 0.2173076923076923
+      },
+      "beats_baseline": true,
+      "coefficients": [
+        {
+          "feature": "sg_slope_change",
+          "mean_abs_coefficient": 0.7485824915814501,
+          "coefficient_by_class": {
+            "no_turn": -0.7466992077320153,
+            "local_high": 0.8444708269375598,
+            "local_low": -0.7504657754308824,
+            "inflection": 0.6526941562253429
+          }
+        },
+        {
+          "feature": "sg_curv_change",
+          "mean_abs_coefficient": 0.6794405764646435,
+          "coefficient_by_class": {
+            "no_turn": 0.5753343532255227,
+            "local_high": -0.8508646138048923,
+            "local_low": 0.7835467997037631,
+            "inflection": -0.5080165391243957
+          }
+        },
+        {
+          "feature": "rvol",
+          "mean_abs_coefficient": 0.5972637426024331,
+          "coefficient_by_class": {
+            "no_turn": 0.8122432228409321,
+            "local_high": -0.7136602795171978,
+            "local_low": -0.48086720568766944,
+            "inflection": 0.38228426236393315
+          }
+        },
+        {
+          "feature": "sg_slope",
+          "mean_abs_coefficient": 0.3786752054628494,
+          "coefficient_by_class": {
+            "no_turn": -0.04846682616591708,
+            "local_high": 0.7573504109256952,
+            "local_low": -0.6500135951780703,
+            "inflection": -0.05886998958171495
+          }
+        },
+        {
+          "feature": "sg_curvature",
+          "mean_abs_coefficient": 0.3291688464665848,
+          "coefficient_by_class": {
+            "no_turn": 0.19759411840896357,
+            "local_high": -0.5561725267485292,
+            "local_low": 0.46074357452421116,
+            "inflection": -0.10216516618463517
+          }
+        },
+        {
+          "feature": "ret_window",
+          "mean_abs_coefficient": 0.11699998977559842,
+          "coefficient_by_class": {
+            "no_turn": -0.16238897068851993,
+            "local_high": -0.07161100886267437,
+            "local_low": 0.13902806352559446,
+            "inflection": 0.09497191602560497
+          }
+        },
+        {
+          "feature": "channel_pos",
+          "mean_abs_coefficient": 0.10119919588897153,
+          "coefficient_by_class": {
+            "no_turn": 0.16007608197884146,
+            "local_high": -0.19223141347003228,
+            "local_low": 0.04232230979909628,
+            "inflection": -0.010166978307916075
+          }
+        }
+      ],
+      "latest": {
+        "decision_date": "2026-11-05",
+        "close": 52.25,
+        "predicted_class": "no_turn",
+        "probabilities": {
+          "no_turn": 0.9884910079281726,
+          "local_high": 3.759961072602848e-08,
+          "local_low": 0.002259739273725263,
+          "inflection": 0.009249215198491539
+        },
+        "rule_class": "no_turn",
+        "sg_slope": -0.1947721794566552,
+        "sg_curvature": -0.022668051212572937,
+        "channel_pos": 0.016753489817384223
+      }
+    },
+    "weekly": {
+      "timeframe": "weekly",
+      "bars": 462,
+      "horizon_bars": 4,
+      "smooth_window": 7,
+      "trained": true,
+      "n_train": 361,
+      "n_test": 90,
+      "train_start": "2018-02-23",
+      "train_end": "2025-01-17",
+      "test_start": "2025-01-24",
+      "test_end": "2026-10-09",
+      "train_counts": {
+        "no_turn": 277,
+        "local_high": 33,
+        "local_low": 13,
+        "inflection": 38,
+        "total": 361
+      },
+      "test_counts": {
+        "no_turn": 68,
+        "local_high": 6,
+        "local_low": 4,
+        "inflection": 12,
+        "total": 90
+      },
+      "model": {
+        "accuracy": 0.4444444444444444,
+        "balanced_accuracy": 0.2916666666666667,
+        "macro_f1": 0.24716981132075472,
+        "per_class": {
+          "no_turn": {
+            "precision": 0.8095238095238095,
+            "recall": 0.5,
+            "support": 68.0
+          },
+          "local_high": {
+            "precision": null,
+            "recall": 0.0,
+            "support": 6.0
+          },
+          "local_low": {
+            "precision": 0.14285714285714285,
+            "recall": 0.25,
+            "support": 4.0
+          },
+          "inflection": {
+            "precision": 0.12195121951219512,
+            "recall": 0.4166666666666667,
+            "support": 12.0
+          }
+        }
+      },
+      "rule": {
+        "accuracy": 0.5555555555555556,
+        "balanced_accuracy": 0.2181372549019608,
+        "macro_f1": 0.2193798449612403,
+        "per_class": {
+          "no_turn": {
+            "precision": 0.7868852459016393,
+            "recall": 0.7058823529411765,
+            "support": 68.0
+          },
+          "local_high": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 6.0
+          },
+          "local_low": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 4.0
+          },
+          "inflection": {
+            "precision": 0.1111111111111111,
+            "recall": 0.16666666666666666,
+            "support": 12.0
+          }
+        }
+      },
+      "majority_class": "no_turn",
+      "majority": {
+        "accuracy": 0.7555555555555555,
+        "balanced_accuracy": 0.25,
+        "macro_f1": 0.21518987341772153
+      },
+      "beats_baseline": true,
+      "coefficients": [
+        {
+          "feature": "sg_curv_change",
+          "mean_abs_coefficient": 0.6624528794100469,
+          "coefficient_by_class": {
+            "no_turn": -0.5520526289843881,
+            "local_high": -0.3064280828895051,
+            "local_low": 1.3249057588200934,
+            "inflection": -0.4664250469462013
+          }
+        },
+        {
+          "feature": "rvol",
+          "mean_abs_coefficient": 0.6294381471263822,
+          "coefficient_by_class": {
+            "no_turn": 0.7434630317291128,
+            "local_high": -0.820505208706429,
+            "local_low": -0.4383710855463372,
+            "inflection": 0.5154132625236499
+          }
+        },
+        {
+          "feature": "sg_curvature",
+          "mean_abs_coefficient": 0.5419472365761753,
+          "coefficient_by_class": {
+            "no_turn": 0.19894805617048802,
+            "local_high": 0.2367270977817392,
+            "local_low": -1.083894473152351,
+            "inflection": 0.6482193192001227
+          }
+        },
+        {
+          "feature": "sg_slope_change",
+          "mean_abs_coefficient": 0.5132263040680859,
+          "coefficient_by_class": {
+            "no_turn": 0.287629774134766,
+            "local_high": 0.1672620423894449,
+            "local_low": -1.0264526081361713,
+            "inflection": 0.5715607916119613
+          }
+        },
+        {
+          "feature": "ret_window",
+          "mean_abs_coefficient": 0.4219278936071953,
+          "coefficient_by_class": {
+            "no_turn": 0.13562863411155893,
+            "local_high": -0.2578855293104288,
+            "local_low": -0.5859702579039622,
+            "inflection": 0.7082271531028311
+          }
+        },
+        {
+          "feature": "channel_pos",
+          "mean_abs_coefficient": 0.32208349657621305,
+          "coefficient_by_class": {
+            "no_turn": -0.09282253611277072,
+            "local_high": 0.15498900471554072,
+            "local_low": 0.48917798843688615,
+            "inflection": -0.5513444570396547
+          }
+        },
+        {
+          "feature": "sg_slope",
+          "mean_abs_coefficient": 0.22585569266962952,
+          "coefficient_by_class": {
+            "no_turn": -0.15879083407077355,
+            "local_high": 0.00044257840810605666,
+            "local_low": 0.4512688069311543,
+            "inflection": -0.29292055126848415
+          }
+        }
+      ],
+      "latest": {
+        "decision_date": "2026-11-05",
+        "close": 52.25,
+        "predicted_class": "local_low",
+        "probabilities": {
+          "no_turn": 0.06772570697768772,
+          "local_high": 0.0006453751591143809,
+          "local_low": 0.9301610720530228,
+          "inflection": 0.0014678458101750537
+        },
+        "rule_class": "no_turn",
+        "sg_slope": -0.3099042797284189,
+        "sg_curvature": -0.026488941442073154,
+        "channel_pos": 0.009745840093707006
+      }
+    },
+    "monthly": {
+      "timeframe": "monthly",
+      "bars": 107,
+      "horizon_bars": 3,
+      "smooth_window": 5,
+      "trained": false,
+      "reason": "The thinnest turn class has 4 training windows. Need at least 8 of each turn before fitting a holdout model.",
+      "latest": {
+        "decision_date": "2026-11-05",
+        "close": 52.25,
+        "rule_class": "inflection",
+        "sg_slope": -0.7967601637928269,
+        "sg_curvature": -0.30302123606245757,
+        "channel_pos": 0.008785487539600182
+      }
+    },
+    "quarterly": {
+      "timeframe": "quarterly",
+      "bars": 36,
+      "horizon_bars": 2,
+      "smooth_window": 5,
+      "trained": false,
+      "reason": "Quarterly history is too short for a holdout, so this timeframe is a curvature reading.",
+      "latest": {
+        "decision_date": "2026-11-05",
+        "close": 52.25,
+        "rule_class": "inflection",
+        "sg_slope": -1.2464252161637457,
+        "sg_curvature": -0.7254135642895866,
+        "channel_pos": 0.1768682571065373
+      }
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "ticker": "INTC",
+  "rows": 2224,
+  "history_start": "2018-01-02",
+  "history_end": "2026-11-05",
+  "lookback": 60,
+  "features": [
+    "log_return",
+    "rvol_20",
+    "log_volume_change",
+    "dist_sma_20"
+  ],
+  "target": "next_trading_day_log_return",
+  "n_train": 1458,
+  "n_val": 257,
+  "n_test": 429,
+  "train_start": "2018-04-26",
+  "train_end": "2024-02-09",
+  "val_start": "2024-02-12",
+  "val_end": "2025-02-20",
+  "test_start": "2025-02-21",
+  "test_end": "2026-11-04",
+  "epochs_requested": 40,
+  "best_epoch": 2,
+  "epochs_ran": 8,
+  "one_step": {
+    "model_mae": 2.069374106333337,
+    "model_rmse": 3.567105482577171,
+    "model_mape": 3.3835470551776705,
+    "naive_mae": 2.0438695387406782,
+    "naive_rmse": 3.5443224036408267,
+    "naive_mape": 3.3371912568417197,
+    "skill_vs_naive_rmse": -0.006428049240932765,
+    "directional_accuracy": 0.47306791569086654,
+    "up_day_rate": 0.4825174825174825,
+    "majority_class_accuracy": 0.5174825174825175,
+    "prediction_up_fraction": 0.8997668997668997,
+    "predicted_return_mean": 0.0025399854472201886,
+    "predicted_return_std": 0.002033109898839782,
+    "actual_return_std": 0.048283466280070034,
+    "return_correlation": -0.060464412376550807,
+    "beats_naive": false
+  },
+  "recursive_mae_by_horizon": {
+    "1": 1.8403254058861807,
+    "2": 3.517606243224283,
+    "3": 4.470049260732859,
+    "4": 5.626079666840798,
+    "5": 6.056317143264885,
+    "6": 5.976674796144658,
+    "7": 6.662510868214187
+  },
+  "recursive_origins": 29,
+  "latest_close": 52.25,
+  "next_day": {
+    "predicted_return": 0.004860391425453816,
+    "predicted_close": 52.5045736145288,
+    "direction": "bullish",
+    "signal_strength": 0.019555777778297024,
+    "recent_daily_volatility": 0.08284663967440306
+  },
+  "forward_path": [
+    {
+      "date": "2026-11-06",
+      "predicted_close": 52.5045736145288,
+      "predicted_return": 0.004860391425453816
+    },
+    {
+      "date": "2026-11-09",
+      "predicted_close": 52.725633614764284,
+      "predicted_return": 0.004201461371981939
+    },
+    {
+      "date": "2026-11-10",
+      "predicted_close": 52.922236302325544,
+      "predicted_return": 0.003721852880964436
+    },
+    {
+      "date": "2026-11-12",
+      "predicted_close": 53.10017617324416,
+      "predicted_return": 0.0033566494826121926
+    },
+    {
+      "date": "2026-11-13",
+      "predicted_close": 53.26592209769468,
+      "predicted_return": 0.0031165204195355823
+    },
+    {
+      "date": "2026-11-16",
+      "predicted_close": 53.42604033213213,
+      "predicted_return": 0.003001507348824568
+    },
+    {
+      "date": "2026-11-17",
+      "predicted_close": 53.58676060016205,
+      "predicted_return": 0.003003760063698175
+    }
+  ]
+}

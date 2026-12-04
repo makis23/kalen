@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match preview</title>
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --muted: #8e8e93;
+    --line: #ececec;
+    --bg: #f4f4f5;
+    --card: #fff;
+    --accent: #1f6f64;
+    --accent-2: #143f3b;
+    --green: #21c48a;
+    --red: #ff4458;
+    --blue: #2f80ed;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #e7e7ea;
+    color: var(--ink);
+    font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+    display: grid;
+    place-items: center;
+    padding: 24px 12px;
+  }
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: #fff;
+    border-radius: 36px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.18);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .screen { display: none; flex: 1; min-height: 0; flex-direction: column; }
+  .screen.on { display: flex; }
+  header.app {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 18px 0;
+  }
+  .mark { width: 32px; height: 32px; display: block; }
+  .card-wrap { flex: 1; padding: 8px 12px 8px; min-height: 0; }
+  .card {
+    height: 100%;
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    background:
+      linear-gradient(180deg, rgba(0,0,0,0) 42%, rgba(0,0,0,.72) 100%),
+      linear-gradient(160deg, #d7e4e1 0%, #7f9a94 42%, #2c403c 100%);
+  }
+  .card .photo-mark {
+    position: absolute;
+    top: 28%;
+    left: 0; right: 0;
+    text-align: center;
+    color: rgba(255,255,255,.85);
+    font-size: 15px;
+    letter-spacing: .04em;
+  }
+  .card-info {
+    position: absolute;
+    left: 16px; right: 16px; bottom: 16px;
+    color: #fff;
+  }
+  .name { font-size: 30px; font-weight: 650; margin: 0; }
+  .name span { font-weight: 450; }
+  .meta { margin: 4px 0 10px; font-size: 16px; opacity: .95; }
+  .pct {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 6px 12px 6px 10px;
+    font-weight: 700;
+  }
+  .pct b { font-size: 22px; color: var(--accent); }
+  .pct small { font-weight: 500; color: #555; font-size: 13px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag {
+    border: 1px solid rgba(255,255,255,.7);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 13px;
+  }
+  .actions {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    padding: 8px 0 10px;
+  }
+  .actions button {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    border: 1px solid #eee;
+    background: #fff;
+    box-shadow: 0 6px 16px rgba(0,0,0,.08);
+    font-size: 26px;
+    cursor: pointer;
+  }
+  .actions .nope { color: var(--red); }
+  .actions .like { color: var(--green); width: 72px; height: 72px; font-size: 30px; }
+  .likes-left {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: -4px;
+  }
+  nav.tabs {
+    height: 64px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: #fff;
+  }
+  nav.tabs button {
+    border: 0;
+    background: transparent;
+    color: #b0b0b4;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  nav.tabs button.on { color: var(--accent); font-weight: 650; }
+  .scroll { flex: 1; overflow: auto; background: var(--bg); }
+  .group {
+    background: #fff;
+    margin: 12px;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .group h2 {
+    font-size: 13px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0;
+    padding: 14px 16px 6px;
+    font-weight: 650;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-top: 1px solid var(--line);
+    width: 100%;
+    background: #fff;
+    border-left: 0; border-right: 0; border-bottom: 0;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .row .label { font-size: 16px; }
+  .row .pts { color: var(--accent); font-weight: 700; }
+  .budget {
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .budget strong { font-size: 28px; }
+  .subhead { padding: 8px 16px 14px; color: var(--muted); font-size: 14px; }
+  .stepper { display: flex; align-items: center; gap: 8px; }
+  .stepper button {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 1px solid #ddd;
+    background: #fff;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .pay {
+    padding: 8px 18px 24px;
+  }
+  .pay h1 { font-size: 28px; line-height: 1.15; margin: 8px 0; }
+  .blur-list { display: grid; gap: 8px; margin: 14px 0 18px; }
+  .blur-row {
+    height: 64px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #f0d5de, #e7e7ea 40%, #f7e3d8);
+    filter: blur(0px);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    color: transparent;
+    text-shadow: 0 0 10px rgba(0,0,0,.45);
+    font-weight: 650;
+  }
+  .plans { display: grid; gap: 8px; }
+  .plans button {
+    border: 2px solid var(--line);
+    background: #fff;
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
+  }
+  .plans button.picked { border-color: var(--accent); }
+  .plans .week { font-size: 18px; font-weight: 750; }
+  .plans .detail { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .save {
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    border-radius: 999px;
+    padding: 4px 8px;
+    font-weight: 700;
+  }
+  .cta {
+    width: 100%;
+    margin-top: 14px;
+    border: 0;
+    border-radius: 999px;
+    padding: 16px;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--accent);
+  }
+  .fine { color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 10px; }
+  .includes { margin: 8px 0 0; padding-left: 18px; color: #333; }
+  .includes li { margin: 4px 0; }
+  .toast {
+    position: absolute;
+    left: 24px; right: 24px; top: 78px;
+    background: #1a1a1a;
+    color: #fff;
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: none;
+    z-index: 3;
+  }
+  .back {
+    border: 0; background: transparent; font: inherit; font-size: 16px; cursor: pointer; color: var(--accent);
+  }
+  .step-label { color: var(--muted); font-size: 13px; }
+  .setup-title { font-size: 26px; margin: 8px 16px 4px; }
+  .setup-copy { margin: 0 16px 12px; color: #444; font-size: 15px; line-height: 1.4; }
+  .foot { padding: 12px 16px 16px; background: #fff; border-top: 1px solid var(--line); }
+  .cta:disabled { opacity: .35; cursor: default; }
+  .check { display: flex; gap: 10px; align-items: flex-start; margin: 16px; font-size: 16px; }
+  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 16px 16px; }
+  .slot {
+    aspect-ratio: 3/4;
+    border-radius: 12px;
+    border: 1px dashed #c8c8cc;
+    background: #f7f7f8;
+    font: inherit;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .slot.filled { border-style: solid; border-color: var(--accent); background: #e7f2f0; color: var(--accent-2); font-weight: 650; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 16px 16px; }
+  .chip {
+    border: 1px solid #ddd;
+    background: #fff;
+    border-radius: 999px;
+    padding: 8px 12px;
+    font: inherit;
+    cursor: pointer;
+  }
+  .chip.on { border-color: var(--accent); background: #e7f2f0; color: var(--accent-2); }
+  .field { display: block; padding: 12px 16px; border-top: 1px solid var(--line); }
+  .field span { display: block; font-size: 14px; margin-bottom: 6px; }
+  .field select, .field input[type="range"] { width: 100%; font: inherit; }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .phone[data-mode="setup"] nav.tabs { display: none; }
+</style>
+</head>
+<body>
+  <div class="phone" data-mode="setup">
+    <div class="toast" id="toast"></div>
+
+    <section class="screen on" id="setup" aria-label="Setup">
+      <header class="app">
+        <button class="back" type="button" id="back">Back</button>
+        <span class="step-label" id="step-label">1 of 5</span>
+      </header>
+      <div class="scroll" id="setup-body"></div>
+      <div class="foot">
+        <button class="cta" type="button" id="next" style="margin-top:0">Continue</button>
+      </div>
+    </section>
+
+    <section class="screen" id="discover" aria-label="Discover">
+      <header class="app">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="16" r="8" fill="none" stroke="#1f6f64" stroke-width="2.5"/><circle cx="20" cy="16" r="8" fill="none" stroke="#143f3b" stroke-width="2.5"/></svg>
+        <span></span>
+      </header>
+      <div class="card-wrap">
+        <article class="card" id="card">
+          <div class="photo-mark">Main photo</div>
+          <div class="card-info">
+            <p class="name">Nia <span>29</span></p>
+            <p class="meta">2 km away</p>
+            <div class="pct"><b>87%</b> <small>match</small></div>
+            <div class="tags">
+              <span class="tag">Short-term, open to long</span>
+              <span class="tag">Leo</span>
+              <span class="tag">Graduate degree</span>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="likes-left" id="likes-left">8 likes left today</div>
+      <div class="actions">
+        <button class="nope" type="button" id="nope" aria-label="Pass">✕</button>
+        <button class="like" type="button" id="like" aria-label="Like">♥</button>
+      </div>
+    </section>
+
+    <section class="screen" id="likes" aria-label="Likes">
+      <div class="scroll">
+        <div class="pay">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" style="margin-top:12px"><circle cx="12" cy="16" r="8" fill="none" stroke="#1f6f64" stroke-width="2.5"/><circle cx="20" cy="16" r="8" fill="none" stroke="#143f3b" stroke-width="2.5"/></svg>
+          <h1>12 people liked you</h1>
+          <p style="margin:0;color:#555">See them with the one plan. The match percentage stays free.</p>
+          <div class="blur-list" aria-hidden="true">
+            <div class="blur-row">Someone 27 · 91%</div>
+            <div class="blur-row">Someone 31 · 84%</div>
+            <div class="blur-row">Someone 26 · 79%</div>
+          </div>
+          <ul class="includes">
+            <li>Open your likes</li>
+            <li>Unlimited likes</li>
+            <li>Undo the last pass</li>
+          </ul>
+          <div class="plans" id="plans" style="margin-top:16px">
+            <button type="button" data-plan="week">
+              <span><span class="week">$8.99</span><div class="detail">1 week · renews weekly</div></span>
+            </button>
+            <button type="button" data-plan="month">
+              <span><span class="week">$19.99</span><div class="detail">1 month · renews monthly</div></span>
+            </button>
+            <button type="button" class="picked" data-plan="half">
+              <span><span class="week">$2.31/wk</span><div class="detail">6 months · $59.94, then renews</div></span>
+              <span class="save">Best value</span>
+            </button>
+          </div>
+          <button class="cta" type="button" id="subscribe">Continue</button>
+          <p class="fine" id="fine">$59.94 will be charged to your store account. The plan renews for the same length until you cancel in the store. Deleting the app does not cancel it.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="you" aria-label="You">
+      <div class="scroll" id="you-body"></div>
+    </section>
+
+    <nav class="tabs" aria-label="Main">
+      <button type="button" class="on" data-tab="discover">Discover</button>
+      <button type="button" data-tab="likes">Likes</button>
+      <button type="button" data-tab="you">You</button>
+    </nav>
+  </div>
+<script>
+  const STEPS = ["adult", "photos", "profile", "categories", "split"];
+  const STEP_TITLES = {
+    adult: "Adults only",
+    photos: "Your photos",
+    profile: "Your profile",
+    categories: "What matters to you",
+    split: "Inside each category"
+  };
+  const categories = [
+    { id: "warmth", name: "Warmth and trust", points: 30, parts: [
+      ["Contact", 8], ["Reassurance", 5], ["Repair", 7], ["Communication", 4], ["Love style", 0], ["Interests", 6], ["Pets", 0], ["Personality type", 0], ["Zodiac", 0]
+    ]},
+    { id: "vitality", name: "Attraction and vitality", points: 33, parts: [
+      ["Height", 4], ["Workout", 0], ["Sleep", 0], ["Drinking", 0], ["Smoking", 0], ["Social media", 0], ["Diet", 0],
+      ["How often", 8], ["What sex is for", 5], ["Who leads", 7], ["What they want", 9]
+    ]},
+    { id: "status", name: "Status and resources", points: 25, parts: [
+      ["Income", 2], ["Money habits", 8], ["Education", 10], ["Family plans", 5]
+    ]},
+    { id: "commitment", name: "Commitment", points: 10, parts: [
+      ["Relationship goal", 7], ["Relationship type", 3]
+    ]},
+    { id: "practical", name: "Age, distance, and language", points: 2, parts: [
+      ["Age", 2], ["Distance", 0], ["Languages", 0]
+    ]}
+  ];
+
+  let stepIndex = 0;
+  let splitIndex = 0;
+  let adult = false;
+  let photoCount = 0;
+  let likesLeft = 8;
+  let picked = "half";
+  const profile = {
+    age: 29,
+    gender: "woman",
+    showMen: true,
+    goal: "Short-term, open to long",
+    ageMin: 26,
+    ageMax: 36,
+    miles: 25,
+    dealbreaker: false,
+    heightMin: 170,
+    heightMax: 185,
+    education: "Graduate degree",
+    zodiac: "Leo",
+    family: "Not sure yet",
+    drinking: "Socially on weekends",
+    languages: ["English", "Greek"],
+    showWomen: false,
+    relationshipType: "Monogamy",
+    communication: "Big time texter",
+    loveStyle: "Time together",
+    closeness: "Often",
+    reassurance: "Steady",
+    repair: "Talk it through now",
+    interests: ["Hiking", "Cooking", "Live music"],
+    pets: ["Dog"],
+    personality: "INFP",
+    income: "Stable",
+    money: "Balance",
+    workout: "Often",
+    sleep: "In a spectrum",
+    smoking: "Non-smoker",
+    cannabis: "Never",
+    social: "Passive scroller",
+    diet: "Omnivore",
+    sexPace: "Frequent",
+    sexMeaning: "Both",
+    sexLead: "Trade who leads",
+    lookingFor: ["Passionate"]
+  };
+  const PROFILE_PAGES = ["you", "seeking", "ranges", "warmth", "life", "status", "private"];
+  let profilePage = 0;
+
+  function categoryTotal() {
+    return categories.reduce((sum, category) => sum + category.points, 0);
+  }
+
+  function activeCategories() {
+    return categories.filter(category => category.points > 0);
+  }
+
+  function partTotal(category) {
+    return category.parts.reduce((sum, part) => sum + part[1], 0);
+  }
+
+  function show(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+    document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
+    document.querySelector(".phone").dataset.mode = id === "setup" ? "setup" : "app";
+  }
+
+  function toast(text) {
+    const el = document.getElementById("toast");
+    el.textContent = text;
+    el.style.display = "block";
+    setTimeout(() => { el.style.display = "none"; }, 1400);
+  }
+
+  function field(label, control, hint) {
+    return `<label class="field"><span>${label}</span>${control}${hint ? `<div class="hint">${hint}</div>` : ""}</label>`;
+  }
+
+  function choices(id, items, current) {
+    return `<select id="${id}">${items.map(item => `<option ${current === item ? "selected" : ""}>${item}</option>`).join("")}</select>`;
+  }
+
+  function chips(group, items, selected) {
+    const many = Array.isArray(selected);
+    return `<div class="chips">${items.map(item => {
+      const on = many ? selected.includes(item) : selected === item;
+      return `<button type="button" class="chip${on ? " on" : ""}" data-chip="${group}" data-value="${item}">${item}</button>`;
+    }).join("")}</div>`;
+  }
+
+  function profileTitle() {
+    return {
+      you: "About you",
+      seeking: "Who you want to see",
+      ranges: "Age, distance, and height",
+      warmth: "How you connect",
+      life: "Daily life",
+      status: "Work, money, and family",
+      private: "Sex, kept off the card"
+    }[PROFILE_PAGES[profilePage]];
+  }
+
+  function profileCopy() {
+    return {
+      you: "Age is set once. Languages are the ones you can share a conversation in.",
+      seeking: "Relationship goal and relationship type come before the ranges.",
+      ranges: "Sliders first. A dealbreaker hides anyone outside it. Height only changes the percentage.",
+      warmth: "Love style, interests, and the rest of how you get close. Interests are none, or at least three.",
+      life: "One answer each. These are the daily-life choices.",
+      status: "Your own situation, then family plans.",
+      private: "These answers are used for the percentage and are not shown on the public card."
+    }[PROFILE_PAGES[profilePage]];
+  }
+
+  function profileBody() {
+    const page = PROFILE_PAGES[profilePage];
+    if (page === "you") {
+      return `<div class="group">
+        ${field("Age", `<input id="age" type="range" min="18" max="99" value="${profile.age}">`, profile.age + " · set once")}
+        ${field("Gender", choices("gender", ["woman", "man", "nonbinary"], profile.gender))}
+        <h2>Languages</h2>
+        ${chips("languages", ["English", "Greek", "Spanish", "French", "German", "Italian"], profile.languages)}
+      </div>`;
+    }
+    if (page === "seeking") {
+      return `<div class="group">
+        <label class="check"><input id="show-men" type="checkbox" ${profile.showMen ? "checked" : ""}> Men</label>
+        <label class="check"><input id="show-women" type="checkbox" ${profile.showWomen ? "checked" : ""}> Women</label>
+        ${field("Relationship goal", choices("goal", ["Long-term partner", "Long-term, open to short", "Short-term, open to long", "Short-term fun", "New friends", "Still figuring it out"], profile.goal))}
+        ${field("Relationship type", choices("relationship-type", ["Monogamy", "Open to exploring", "Open relationship", "Ethical non-monogamy", "Polyamory"], profile.relationshipType))}
+      </div>`;
+    }
+    if (page === "ranges") {
+      return `<div class="group">
+        ${field("Youngest", `<input id="age-min" type="range" min="18" max="99" value="${profile.ageMin}">`, String(profile.ageMin))}
+        ${field("Oldest", `<input id="age-max" type="range" min="18" max="99" value="${profile.ageMax}">`, String(profile.ageMax))}
+        <label class="check"><input id="age-deal" type="checkbox"> Age outside this range is a dealbreaker</label>
+        ${field("Maximum distance", `<input id="miles" type="range" min="1" max="100" value="${profile.miles}">`, profile.miles + " miles")}
+        <label class="check"><input id="distance-deal" type="checkbox" ${profile.dealbreaker ? "checked" : ""}> Farther than this is a dealbreaker</label>
+        ${field("Shortest height", `<input id="height-min" type="range" min="120" max="230" value="${profile.heightMin}">`, profile.heightMin + " cm")}
+        ${field("Tallest height", `<input id="height-max" type="range" min="120" max="230" value="${profile.heightMax}">`, profile.heightMax + " cm")}
+      </div>`;
+    }
+    if (page === "warmth") {
+      return `<div class="group">
+        ${field("Communication style", choices("communication", ["Big time texter", "Phone caller", "Video chatter", "Bad texter", "Better in person"], profile.communication))}
+        <h2>Love style</h2>
+        ${chips("loveStyle", ["Thoughtful gestures", "Presents", "Touch", "Compliments", "Time together"], profile.loveStyle)}
+        ${field("How often you want contact", choices("closeness", ["Daily", "Often", "Need space"], profile.closeness))}
+        ${field("Reassurance", choices("reassurance", ["Need reassurance", "Steady", "Self-reliant"], profile.reassurance))}
+        ${field("A disagreement", choices("repair", ["Talk it through now", "Either way", "Space first"], profile.repair))}
+        <h2>Interests</h2>
+        <p class="subhead">${profile.interests.length} selected</p>
+        ${chips("interests", ["Hiking", "Cooking", "Live music", "Travel", "Movies", "Gym", "Reading", "Coffee", "Art", "Gaming"], profile.interests)}
+        <h2>Pets</h2>
+        ${chips("pets", ["Dog", "Cat", "Pet-free", "Want a pet", "Allergic to pets"], profile.pets)}
+        ${field("Personality type", choices("personality", ["INTJ", "INTP", "ENTJ", "ENTP", "INFJ", "INFP", "ENFJ", "ENFP", "ISTJ", "ISFJ", "ESTJ", "ESFJ", "ISTP", "ISFP", "ESTP", "ESFP"], profile.personality))}
+        ${field("Zodiac", choices("zodiac", ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"], profile.zodiac))}
+      </div>`;
+    }
+    if (page === "life") {
+      return `<div class="group">
+        ${field("Drinking", choices("drinking", ["Not for me", "Sober", "Sober curious", "On special occasions", "Socially on weekends", "Most nights"], profile.drinking))}
+        ${field("Smoking", choices("smoking", ["Non-smoker", "Trying to quit", "Smoker when drinking", "Social smoker", "Smoker"], profile.smoking))}
+        ${field("Workout", choices("workout", ["Never", "Sometimes", "Often", "Every day"], profile.workout))}
+        ${field("Sleep", choices("sleep", ["Early bird", "In a spectrum", "Night owl"], profile.sleep))}
+        ${field("Cannabis", choices("cannabis", ["Never", "Sometimes", "Socially", "Often"], profile.cannabis))}
+        ${field("Social media", choices("social", ["Off the grid", "Passive scroller", "Socially active", "Influencer status"], profile.social))}
+        ${field("Diet", choices("diet", ["Vegan", "Vegetarian", "Pescatarian", "Kosher", "Halal", "Carnivore", "Omnivore", "Other"], profile.diet))}
+      </div>`;
+    }
+    if (page === "status") {
+      return `<div class="group">
+        ${field("Income", choices("income", ["Struggling", "Getting by", "Stable", "Comfortable", "Wealthy"], profile.income))}
+        ${field("Money habits", choices("money", ["Security first", "Balance", "Enjoy it now"], profile.money))}
+        ${field("Education", choices("education", ["High school", "Trade school", "In college", "Undergraduate degree", "In grad school", "Graduate degree"], profile.education))}
+        ${field("Family plans", choices("family", ["I want children", "I don’t want children", "I have children and want more", "I have children and don’t want more", "Not sure yet"], profile.family))}
+      </div>`;
+    }
+    return `<div class="group">
+      ${field("How often", choices("sex-pace", ["Occasionally", "Regularly", "Frequently"], profile.sexPace))}
+      ${field("What sex is for", choices("sex-meaning", ["Emotional", "Physical", "Both"], profile.sexMeaning))}
+      ${field("Who leads", choices("sex-lead", ["I take the lead", "They take the lead", "Trade who leads"], profile.sexLead))}
+      <h2>What you want</h2>
+      ${chips("lookingFor", ["Affectionate", "Passionate", "Playful", "Slow and sensual", "Oral", "Spontaneous", "Planned"], profile.lookingFor)}
+    </div>`;
+  }
+
+  function renderSetup() {
+    const step = STEPS[stepIndex];
+    document.getElementById("step-label").textContent = step === "profile"
+      ? "Profile " + (profilePage + 1) + " of " + PROFILE_PAGES.length
+      : (stepIndex + 1) + " of " + STEPS.length;
+    document.getElementById("back").style.visibility = stepIndex === 0 ? "hidden" : "visible";
+    const body = document.getElementById("setup-body");
+    const next = document.getElementById("next");
+    next.textContent = "Continue";
+    if (step === "adult") {
+      body.innerHTML = `
+        <h1 class="setup-title">Confirm you are 18 or older</h1>
+        <p class="setup-copy">Profiles under 18 are rejected. Age is fixed after this account is created.</p>
+        <label class="check"><input type="checkbox" id="adult-check" ${adult ? "checked" : ""}> I am 18 or older</label>`;
+      next.disabled = !adult;
+    } else if (step === "photos") {
+      const slots = Array.from({ length: 9 }, (_, index) => {
+        const filled = index < photoCount;
+        const name = index === 0 ? "Main photo" : "Photo " + (index + 1);
+        return `<button class="slot${filled ? " filled" : ""}" type="button" data-slot="${index}">${filled ? name : "+"}</button>`;
+      }).join("");
+      body.innerHTML = `
+        <h1 class="setup-title">Add your photos</h1>
+        <p class="setup-copy">Two to nine photos. The first one is the main photo on your card. Ordinary photos only.</p>
+        <div class="slots">${slots}</div>`;
+      next.disabled = photoCount < 2;
+    } else if (step === "profile") {
+      body.innerHTML = `
+        <h1 class="setup-title">${profileTitle()}</h1>
+        <p class="setup-copy">${profileCopy()}</p>
+        ${profileBody()}`;
+      const interestCount = profile.interests.length;
+      next.disabled = PROFILE_PAGES[profilePage] === "warmth" && interestCount > 0 && interestCount < 3;
+    } else if (step === "categories") {
+      const total = categoryTotal();
+      const rows = categories.map((category, index) => `
+        <div class="row" style="cursor:default">
+          <span class="label">${category.name}</span>
+          <span class="stepper">
+            <button type="button" data-cat-dec="${index}" aria-label="Decrease ${category.name}">−</button>
+            <span class="pts">${category.points}</span>
+            <button type="button" data-cat-inc="${index}" aria-label="Increase ${category.name}">+</button>
+          </span>
+        </div>`).join("");
+      body.innerHTML = `
+        <h1 class="setup-title">Split 100 points</h1>
+        <p class="setup-copy">Each category is a share of what matters to you. The next screen splits the points inside each one.</p>
+        <div class="group"><div class="budget"><span>Assigned</span><strong>${total}</strong></div>${rows}</div>`;
+      next.disabled = total !== 100;
+    } else {
+      const list = activeCategories();
+      const category = list[splitIndex];
+      const inner = partTotal(category);
+      const parts = category.parts.map((part, index) => `
+        <div class="row" style="cursor:default">
+          <span class="label">${part[0]}</span>
+          <span class="stepper">
+            <button type="button" data-dec="${index}" aria-label="Decrease ${part[0]}">−</button>
+            <span class="pts">${part[1]}</span>
+            <button type="button" data-inc="${index}" aria-label="Increase ${part[0]}">+</button>
+          </span>
+        </div>`).join("");
+      body.innerHTML = `
+        <h1 class="setup-title">${category.name}</h1>
+        <p class="setup-copy">Category ${splitIndex + 1} of ${list.length}. These parts have to add up to ${category.points}. That number is already this category’s percent of the match.</p>
+        <div class="group"><div class="budget"><span>Inside this category</span><strong>${inner}</strong></div>${parts}</div>`;
+      next.disabled = inner !== category.points;
+      next.textContent = splitIndex === list.length - 1 ? "See people" : "Next category";
+    }
+  }
+
+  document.getElementById("setup-body").addEventListener("change", (event) => {
+    const target = event.target;
+    if (target.id === "adult-check") adult = target.checked;
+    if (target.id === "age") profile.age = Number(target.value);
+    const fields = {
+      gender: "gender",
+      goal: "goal",
+      "relationship-type": "relationshipType",
+      communication: "communication",
+      closeness: "closeness",
+      reassurance: "reassurance",
+      repair: "repair",
+      personality: "personality",
+      zodiac: "zodiac",
+      drinking: "drinking",
+      smoking: "smoking",
+      workout: "workout",
+      sleep: "sleep",
+      cannabis: "cannabis",
+      social: "social",
+      diet: "diet",
+      income: "income",
+      money: "money",
+      education: "education",
+      family: "family",
+      "sex-pace": "sexPace",
+      "sex-meaning": "sexMeaning",
+      "sex-lead": "sexLead"
+    };
+    if (fields[target.id]) profile[fields[target.id]] = target.value;
+    if (target.id === "show-men") profile.showMen = target.checked;
+    if (target.id === "show-women") profile.showWomen = target.checked;
+    if (target.id === "age-max") profile.ageMax = Number(target.value);
+    if (target.id === "miles") profile.miles = Number(target.value);
+    if (target.id === "distance-deal") profile.dealbreaker = target.checked;
+    if (target.id === "height-min") profile.heightMin = Number(target.value);
+    if (target.id === "height-max") profile.heightMax = Number(target.value);
+    renderSetup();
+  });
+
+  document.getElementById("setup-body").addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-chip]");
+    if (chip) {
+      const group = chip.dataset.chip;
+      const value = chip.dataset.value;
+      if (Array.isArray(profile[group])) {
+        profile[group] = profile[group].includes(value)
+          ? profile[group].filter(item => item !== value)
+          : profile[group].concat(value);
+      } else {
+        profile[group] = value;
+      }
+      renderSetup();
+      return;
+    }
+    const slot = event.target.closest("[data-slot]");
+    if (slot) {
+      const index = Number(slot.dataset.slot);
+      photoCount = index < photoCount ? index : Math.min(9, photoCount + 1);
+      renderSetup();
+      return;
+    }
+    const incCat = event.target.closest("[data-cat-inc]");
+    const decCat = event.target.closest("[data-cat-dec]");
+    if (incCat || decCat) {
+      const index = Number((incCat || decCat).dataset.catInc || (incCat || decCat).dataset.catDec);
+      const nextPoints = categories[index].points + (incCat ? 1 : -1);
+      if (nextPoints < 0 || nextPoints > 100) return;
+      categories[index].points = nextPoints;
+      renderSetup();
+      return;
+    }
+    const inc = event.target.closest("[data-inc]");
+    const dec = event.target.closest("[data-dec]");
+    if (!inc && !dec) return;
+    const current = activeCategories()[splitIndex];
+    const index = Number((inc || dec).dataset.inc || (inc || dec).dataset.dec);
+    const nextPart = current.parts[index][1] + (inc ? 1 : -1);
+    if (nextPart < 0 || nextPart > current.points) return;
+    current.parts[index][1] = nextPart;
+    renderSetup();
+  });
+
+  document.getElementById("back").addEventListener("click", () => {
+    if (STEPS[stepIndex] === "profile" && profilePage > 0) {
+      profilePage -= 1;
+    } else if (STEPS[stepIndex] === "split" && splitIndex > 0) {
+      splitIndex -= 1;
+    } else if (stepIndex > 0) {
+      stepIndex -= 1;
+      if (STEPS[stepIndex] === "split") splitIndex = Math.max(0, activeCategories().length - 1);
+      if (STEPS[stepIndex] === "profile") profilePage = PROFILE_PAGES.length - 1;
+    }
+    renderSetup();
+  });
+
+  document.getElementById("next").addEventListener("click", () => {
+    if (document.getElementById("next").disabled) return;
+    if (STEPS[stepIndex] === "split") {
+      const list = activeCategories();
+      if (splitIndex < list.length - 1) {
+        splitIndex += 1;
+        renderSetup();
+        return;
+      }
+      enterApp();
+      return;
+    }
+    if (STEPS[stepIndex] === "profile" && profilePage < PROFILE_PAGES.length - 1) {
+      profilePage += 1;
+      renderSetup();
+      return;
+    }
+    stepIndex += 1;
+    if (STEPS[stepIndex] === "profile") profilePage = 0;
+    if (STEPS[stepIndex] === "split") splitIndex = 0;
+    renderSetup();
+  });
+
+  function enterApp() {
+    show("discover");
+    renderYou();
+  }
+
+  function renderYou() {
+    const rows = categories.map(category => `<div class="row" style="cursor:default"><span class="label">${category.name}</span><span class="pts">${category.points}%</span></div>`).join("");
+    document.getElementById("you-body").innerHTML = `
+      <h1 class="setup-title">Your account</h1>
+      <p class="setup-copy">${photoCount} photos · age ${profile.age} · ${profile.goal}</p>
+      <div class="group">${rows}</div>`;
+  }
+
+  document.querySelectorAll("nav.tabs button").forEach(button => {
+    button.addEventListener("click", () => show(button.dataset.tab));
+  });
+
+  function renderLikesLeft() {
+    document.getElementById("likes-left").textContent = likesLeft + (likesLeft === 1 ? " like left today" : " likes left today");
+  }
+
+  document.getElementById("nope").addEventListener("click", () => toast("Passed"));
+  document.getElementById("like").addEventListener("click", () => {
+    if (likesLeft <= 0) {
+      show("likes");
+      return;
+    }
+    likesLeft -= 1;
+    renderLikesLeft();
+    toast(likesLeft === 0 ? "Daily likes used. Open your likes." : "Liked");
+    if (likesLeft === 0) show("likes");
+  });
+
+  const planCopy = {
+    week: "$8.99 will be charged to your store account and renews every week until you cancel. Deleting the app does not cancel it.",
+    month: "$19.99 will be charged to your store account and renews every month until you cancel. Deleting the app does not cancel it.",
+    half: "$59.94 will be charged to your store account. The plan renews for another 6 months until you cancel in the store. Deleting the app does not cancel it."
+  };
+
+  document.getElementById("plans").addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    picked = button.dataset.plan;
+    document.querySelectorAll("#plans button").forEach(item => item.classList.toggle("picked", item === button));
+    document.getElementById("fine").textContent = planCopy[picked];
+  });
+
+  document.getElementById("subscribe").addEventListener("click", () => {
+    toast("This preview does not charge a card.");
+  });
+
+  renderSetup();
+</script>
+</body>
+</html>
